@@ -33,6 +33,10 @@
 #   CBLOSC_PREFER_EXTERNAL_ZLIB: default OFF
 #       when found, use the installed zlib libs instead of included
 #       sources
+#   CBLOSC_ZLIB_TARGET: default empty
+#       name of a CMake target that provides zlib (e.g. one the including
+#       project builds); when set, it is linked instead of finding zlib or
+#       compiling zlib's sources
 #   CBLOSC_PREFER_EXTERNAL_ZSTD: default OFF
 #       when found, use the installed zstd libs instead of included
 #       sources
@@ -118,6 +122,8 @@ option(CBLOSC_PREFER_EXTERNAL_LZ4
     "Find and use external LZ4 library instead of included sources." OFF)
 option(CBLOSC_PREFER_EXTERNAL_ZLIB
     "Find and use external Zlib library instead of included sources." OFF)
+set(CBLOSC_ZLIB_TARGET "" CACHE STRING
+    "CMake target that provides zlib; linked instead of finding zlib or compiling its sources.")
 option(CBLOSC_PREFER_EXTERNAL_ZSTD
     "Find and use external Zstd library instead of included sources." OFF)
 
@@ -146,8 +152,10 @@ if(NOT CBLOSC_DEACTIVATE_SNAPPY)
 endif(NOT CBLOSC_DEACTIVATE_SNAPPY)
 
 if(NOT CBLOSC_DEACTIVATE_ZLIB)
-    # import the ZLIB_ROOT environment variable to help finding the zlib library
-    if(CBLOSC_PREFER_EXTERNAL_ZLIB)
+    if(CBLOSC_ZLIB_TARGET)
+        message(STATUS "Using zlib from target ${CBLOSC_ZLIB_TARGET}.")
+    elseif(CBLOSC_PREFER_EXTERNAL_ZLIB)
+        # import the ZLIB_ROOT environment variable to help finding the zlib library
         set(ZLIB_ROOT $ENV{ZLIB_ROOT})
         find_package(ZLIB)
         if (NOT ZLIB_FOUND )
@@ -155,7 +163,7 @@ if(NOT CBLOSC_DEACTIVATE_ZLIB)
         endif (NOT ZLIB_FOUND )
     else()
         message(STATUS "Using zlib internal sources.")
-    endif(CBLOSC_PREFER_EXTERNAL_ZLIB)
+    endif()
     # HAVE_ZLIB will be set to true because even if the library is not found,
     # we will use the included sources for it
     set(HAVE_ZLIB TRUE)
